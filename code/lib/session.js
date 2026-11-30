@@ -63,6 +63,10 @@ export function createSessionToken(user) {
     throw new Error("SESSION_SECRET is missing.");
   }
 
+  if (!user?.id || !user?.login) {
+    throw new Error("A user id and login are required to create a session.");
+  }
+
   const payload = {
     sub: String(user.id),
     login: user.login,
@@ -109,6 +113,7 @@ export function verifySessionToken(token) {
     );
 
     if (
+      !payload?.sub ||
       !payload?.login ||
       !payload?.exp ||
       payload.exp * 1000 < Date.now()

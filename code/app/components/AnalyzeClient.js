@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -10,7 +9,6 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
 import {
   ArrowRight,
   ChartIcon,
@@ -38,7 +36,7 @@ const highlights = [
     icon: SparklesIcon,
     title: "AI-written review",
     description:
-      "A qualitative summary backed by the public evidence in your profile.",
+      "A qualitative summary backed by the public evidence in the profile.",
   },
   {
     icon: FolderIcon,
@@ -49,8 +47,7 @@ const highlights = [
   {
     icon: TargetIcon,
     title: "Actionable next steps",
-    description:
-      "Specific strengths, gaps, and improvements you can act on.",
+    description: "Specific strengths, gaps, and improvements you can act on.",
   },
 ];
 
@@ -58,17 +55,13 @@ function normalizeUsername(value) {
   let username = value.trim();
   username = username.replace(/^@/, "");
   username = username.replace(/^https?:\/\/(www\.)?github\.com\//i, "");
-  username = username.split(/[/?#]/)[0];
-
-  return username;
+  return username.split(/[/?#]/)[0];
 }
 
 function parseRecent(raw) {
   try {
     const stored = JSON.parse(raw || "[]");
-
     if (!Array.isArray(stored)) return [];
-
     return stored
       .filter((item) => typeof item === "string" && USERNAME_PATTERN.test(item))
       .slice(0, 6);
@@ -79,12 +72,9 @@ function parseRecent(raw) {
 
 function subscribeRecent(callback) {
   if (typeof window === "undefined") return () => {};
-
   const handler = () => callback();
-
   window.addEventListener("storage", handler);
   window.addEventListener(RECENT_EVENT, handler);
-
   return () => {
     window.removeEventListener("storage", handler);
     window.removeEventListener(RECENT_EVENT, handler);
@@ -125,34 +115,17 @@ export default function AnalyzeClient({ user = null }) {
   );
   const recent = useMemo(() => parseRecent(recentRaw), [recentRaw]);
 
-  useEffect(() => {
-    if (!submitting) return;
-
-    const timeout = setTimeout(() => setSubmitting(false), 4000);
-
-    return () => clearTimeout(timeout);
-  }, [submitting]);
-
   function remember(name) {
     const current = parseRecent(getRecentSnapshot());
     const next = [
       name,
       ...current.filter((item) => item.toLowerCase() !== name.toLowerCase()),
     ].slice(0, 6);
-
     saveRecent(next);
   }
 
   function clearRecent() {
     saveRecent([]);
-  }
-
-  function useMyProfile() {
-    if (!user?.login) return;
-
-    setUsername(user.login);
-    setError("");
-    inputRef.current?.focus();
   }
 
   function handleSubmit(event) {
@@ -181,142 +154,110 @@ export default function AnalyzeClient({ user = null }) {
   }
 
   return (
-    <div className="relative mx-auto max-w-[1120px] px-6 lg:px-8">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute left-1/2 top-0 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-primary/[0.06] blur-[120px]" />
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="mx-auto max-w-3xl text-center"
-      >
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
-          Profile Analyzer
-        </span>
-
-        <h1 className="mt-6 text-[2.35rem] font-bold leading-[1.08] tracking-[-0.02em] text-foreground sm:text-5xl">
+    <div className="ds-container">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="ds-eyebrow">Profile analyzer</p>
+        <h1 className="mt-4 text-4xl sm:text-5xl">
           Turn a GitHub profile into a{" "}
           <span className="text-primary">clear report.</span>
         </h1>
-
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-          Enter any public GitHub username. We review repositories,
-          documentation, languages, and recent activity, then combine objective
-          signals with an AI review.
+        <p className="mt-4 text-lg leading-relaxed text-muted">
+          Enter any public GitHub username. We review repositories, documentation,
+          languages, and recent activity, then combine objective signals with an AI
+          review.
         </p>
-      </motion.div>
+      </div>
 
       {user && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1 }}
-          className="mx-auto mt-8 flex max-w-2xl flex-col items-start justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/[0.05] p-3.5 sm:flex-row sm:items-center"
-        >
+        <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 rounded-md border border-primary/25 bg-primary/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             {user.avatar ? (
               <Image
                 src={user.avatar}
                 alt=""
-                width={38}
-                height={38}
-                className="h-[38px] w-[38px] rounded-full border border-white/10 object-cover"
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-full border border-border object-cover"
               />
             ) : (
-              <span className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-primary/15 text-sm font-bold uppercase text-primary">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold uppercase text-primary">
                 {user.login.slice(0, 1)}
               </span>
             )}
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground">
+            <div>
+              <p className="text-sm font-medium text-foreground">
                 Signed in as @{user.login}
               </p>
-              <p className="text-[11px] text-muted">
-                Your username is ready to analyze.
-              </p>
+              <p className="text-xs text-muted">Your username is ready to analyze.</p>
             </div>
           </div>
-
           <button
             type="button"
-            onClick={useMyProfile}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-2 text-[12px] font-semibold text-primary transition-colors hover:bg-primary/15 sm:w-auto"
+            onClick={() => {
+              setUsername(user.login);
+              setError("");
+              inputRef.current?.focus();
+            }}
+            className="ds-btn ds-btn-secondary shrink-0"
           >
             Use my profile
             <ArrowRight size={14} />
           </button>
-        </motion.div>
+        </div>
       )}
 
-      <motion.form
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.15 }}
-        onSubmit={handleSubmit}
-        className="mx-auto mt-8 max-w-2xl"
-      >
-        <div className="rounded-2xl border border-white/10 bg-card/70 p-2 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.9)] backdrop-blur transition-colors focus-within:border-primary/35">
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <label
-              htmlFor="github-username"
-              className="flex h-14 min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-black/25 px-4"
-            >
-              <GithubIcon size={18} className="text-muted" />
-              <span className="hidden shrink-0 text-xs text-subtle sm:inline">
-                github.com/
-              </span>
-              <input
-                ref={inputRef}
-                id="github-username"
-                name="username"
-                type="text"
-                value={username}
-                onChange={(event) => {
-                  setUsername(event.target.value);
-                  if (error) setError("");
-                }}
-                placeholder="torvalds"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={120}
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? "username-error" : undefined}
-                className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-subtle"
-              />
-            </label>
+      <form onSubmit={handleSubmit} className="mx-auto mt-8 max-w-2xl">
+        <div className="flex flex-col gap-2 rounded-md border border-border-strong bg-surface p-2 transition-colors focus-within:border-primary/60 sm:flex-row">
+          <label
+            htmlFor="github-username"
+            className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-md bg-background px-3"
+          >
+            <GithubIcon size={17} className="shrink-0 text-faint" />
+            <span className="hidden shrink-0 text-sm text-faint sm:inline">
+              github.com/
+            </span>
+            <input
+              ref={inputRef}
+              id="github-username"
+              name="username"
+              type="text"
+              value={username}
+              onChange={(event) => {
+                setUsername(event.target.value);
+                if (error) setError("");
+              }}
+              placeholder="torvalds"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={120}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "username-error" : undefined}
+              className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-faint"
+            />
+          </label>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="group inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_0_24px_var(--glow)] transition-all duration-300 hover:bg-primary-hover hover:shadow-[0_0_34px_rgba(180,244,62,0.35)] disabled:cursor-wait disabled:opacity-80"
-            >
-              <SearchIcon size={16} />
-              {submitting ? "Opening report…" : "Analyze profile"}
-              <ArrowRight
-                size={15}
-                className="transition-transform duration-300 group-hover:translate-x-0.5"
-              />
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="ds-btn ds-btn-primary h-12 px-5"
+          >
+            <SearchIcon size={16} />
+            {submitting ? "Opening report…" : "Analyze profile"}
+            <ArrowRight size={15} />
+          </button>
         </div>
 
-        <p className="mt-3 text-center text-[11px] text-subtle">
+        <p className="mt-3 text-center text-sm text-muted">
           Works with any public GitHub account. No login required.
           {!user && (
             <>
               {" "}
               <Link
                 href="/login?next=/analyze"
-                className="font-medium text-primary/90 underline-offset-2 hover:underline"
+                className="font-medium text-primary transition-colors hover:text-accent"
               >
-                Sign in to prefill your profile
+                Sign in to save your reports
               </Link>
               .
             </>
@@ -327,7 +268,7 @@ export default function AnalyzeClient({ user = null }) {
           <p
             id="username-error"
             role="alert"
-            className="mt-3 text-center text-[12px] text-danger"
+            className="mt-3 text-center text-sm text-danger"
           >
             {error}
           </p>
@@ -335,15 +276,13 @@ export default function AnalyzeClient({ user = null }) {
 
         {recent.length > 0 && (
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-subtle">
-              Recent
-            </span>
+            <span className="ds-label">Recent</span>
             {recent.map((name) => (
               <Link
                 key={name}
                 href={`/results/${name}`}
                 onClick={() => remember(name)}
-                className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-muted transition-colors hover:border-primary/30 hover:text-primary"
+                className="ds-chip transition-colors hover:border-primary/40 hover:text-foreground"
               >
                 @{name}
               </Link>
@@ -352,50 +291,36 @@ export default function AnalyzeClient({ user = null }) {
               type="button"
               onClick={clearRecent}
               aria-label="Clear recent reports"
-              className="rounded-full p-1 text-subtle transition-colors hover:text-foreground"
+              className="rounded p-1 text-faint transition-colors hover:text-foreground"
             >
               <XIcon size={13} />
             </button>
           </div>
         )}
-      </motion.form>
+      </form>
 
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.25 }}
-        className="mt-14 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
-      >
+      <div className="mx-auto mt-14 grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {highlights.map((highlight) => {
           const HighlightIcon = highlight.icon;
-
           return (
-            <div
-              key={highlight.title}
-              className="rounded-xl border border-white/[0.07] bg-card/50 p-4 transition-colors hover:border-primary/25 hover:bg-card"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/15 bg-primary/[0.07] text-primary">
-                <HighlightIcon size={18} />
+            <div key={highlight.title} className="ds-panel p-4">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
+                <HighlightIcon size={16} />
               </span>
-              <p className="mt-3.5 text-[13px] font-semibold text-foreground">
-                {highlight.title}
-              </p>
-              <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+              <p className="mt-4 text-sm font-medium text-foreground">{highlight.title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted">
                 {highlight.description}
               </p>
             </div>
           );
         })}
-      </motion.div>
+      </div>
 
-      <div className="mx-auto mt-8 flex max-w-2xl items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-        <span className="mt-0.5 text-primary">
-          <ClockIcon size={16} />
-        </span>
-        <p className="text-[11.5px] leading-relaxed text-muted">
-          Analysis runs live against GitHub and usually takes 30–60 seconds.
-          We only read public profile data — never your private repositories or
-          write permissions.
+      <div className="mx-auto mt-6 flex max-w-2xl items-start gap-3 rounded-md border border-border bg-surface/60 p-4">
+        <ClockIcon size={16} className="mt-0.5 shrink-0 text-primary" />
+        <p className="text-sm leading-relaxed text-muted">
+          Analysis runs live against GitHub and usually takes 30–60 seconds. We only
+          read public profile data — never private repositories or write permissions.
         </p>
       </div>
     </div>

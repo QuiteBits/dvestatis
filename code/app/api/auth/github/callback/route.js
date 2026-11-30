@@ -9,6 +9,7 @@ import {
 } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
 import { getAppOrigin } from "@/lib/app-url";
+import { createUser, findUserByLogin, touchUser } from "@/lib/repository";
 
 export const runtime = "nodejs";
 
@@ -118,9 +119,30 @@ export async function GET(request) {
       throw profileError;
     }
 
-    const next = safeNextPath(getOAuthNext(request));
-    const sessionToken = createSessionToken(user);
+    let userDoc = await findUserByLogin(user.login);
 
+    if (!userDoc) {
+      userDoc = await createUser({
+        githubId: String(user.id),
+        login: user.login,
+        name: user.name || user.login,
+        email: user.email,
+        avatarUrl: user.avatar_url,
+        lastLogin: new Date().toISOString(),
+      });
+    } else {
+      await touchUser(user.login);
+    }
+
+    const sessionToken = createSessionToken({
+      id: userDoc._id,
+      login: userDoc.login,
+      name: userDoc.name || user.login,
+      avatar_url: userDoc.avatarUrl || user.avatar_url || "",
+      html_url: user.html_url || `https://github.com/${user.login}`,
+    });
+
+    const next = safeNextPath(getOAuthNext(request));
     const response = NextResponse.redirect(new URL(next, origin));
 
     response.cookies.set(

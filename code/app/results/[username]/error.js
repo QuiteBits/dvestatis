@@ -1,45 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { AlertIcon, ArrowLeft } from "@/app/components/icons";
+import { AlertIcon, ArrowLeft, ArrowRight } from "@/app/components/icons";
 
 export default function ResultsErrorBoundary({ error, reset }) {
   return (
-    <div className="mx-auto max-w-2xl px-6">
+    <div className="ds-container">
       <Link
         href="/analyze"
-        className="inline-flex items-center gap-2 text-[12px] font-medium text-muted transition-colors hover:text-foreground"
+        className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
       >
         <ArrowLeft size={14} />
         Back to analyzer
       </Link>
 
-      <div className="mt-5 rounded-2xl border border-white/10 bg-card/60 p-8 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-danger/25 bg-danger/10 text-danger">
-          <AlertIcon size={24} />
+      <div className="ds-panel mx-auto mt-6 max-w-xl px-6 py-12 text-center sm:px-10">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-md border border-danger/25 bg-danger/10 text-danger">
+          <AlertIcon size={22} />
         </span>
-        <h1 className="mt-5 text-2xl font-bold text-foreground">
-          Something went wrong
-        </h1>
-        <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">
+        <h1 className="mt-5 text-2xl">Something went wrong</h1>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
           The report could not be displayed. This is usually temporary.
         </p>
-        <p className="mx-auto mt-3 max-w-md break-words rounded-lg border border-white/[0.06] bg-black/20 px-3 py-2 text-[10.5px] text-subtle">
+        <p className="mx-auto mt-4 max-w-md break-words rounded-md border border-border bg-surface-raised px-3 py-2 text-sm text-muted">
           {error?.message || "Unknown rendering error."}
         </p>
-
-        <div className="mt-7 flex flex-col items-center justify-center gap-2 sm:flex-row">
-          <button
-            type="button"
-            onClick={() => reset()}
-            className="inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-[12px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover sm:w-auto"
-          >
+        <div className="mt-7 flex flex-col justify-center gap-2 sm:flex-row">
+          <button type="button" onClick={() => reset()} className="ds-btn ds-btn-primary">
             Try again
           </button>
-          <Link
-            href="/analyze"
-            className="inline-flex w-full items-center justify-center rounded-full border border-white/10 px-5 py-3 text-[12px] font-semibold text-foreground transition-colors hover:border-white/25 sm:w-auto"
-          >
+          <Link href="/analyze" className="ds-btn ds-btn-secondary">
+            <ArrowRight size={14} />
             Analyze another profile
           </Link>
         </div>

@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  createOAuthState,
-  setOAuthCookies,
-} from "@/lib/session";
+import { createOAuthState, setOAuthCookies } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
 import { getAppOrigin } from "@/lib/app-url";
 

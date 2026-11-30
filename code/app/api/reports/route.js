@@ -1,23 +1,19 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
-import { getReportsCollection } from "@/lib/mongodb";
+import { insertReport, listReports } from "@/lib/repository";
 
-export async function GET(request) {
+export async function GET() {
   try {
     const session = await getSession();
 
-    if (!session?.login) {
+    if (!session?.id) {
       return NextResponse.json(
         { success: false, error: "Unauthenticated" },
         { status: 401 }
       );
     }
 
-    const reportsCollection = await getReportsCollection();
-    const reports = await reportsCollection
-      .find({ login: session.login })
-      .sort({ generatedAt: -1 })
-      .toArray();
+    const reports = await listReports(session.id);
 
     return NextResponse.json({ success: true, reports });
   } catch (error) {
@@ -33,7 +29,7 @@ export async function POST(request) {
   try {
     const session = await getSession();
 
-    if (!session?.login) {
+    if (!session?.id) {
       return NextResponse.json(
         { success: false, error: "Unauthenticated" },
         { status: 401 }
@@ -41,34 +37,27 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { reportData } = body;
+    const reportData = body?.reportData;
 
-    if (!reportData) {
+    if (!reportData?.profile) {
       return NextResponse.json(
         { success: false, error: "Missing report data" },
         { status: 400 }
       );
     }
 
-    const reportsCollection = await getReportsCollection();
+    const login = reportData.login || reportData.profile.username;
 
-    // Check for existing report with same username to avoid duplicates
-    const existing = await reportsCollection.findOne({
-      login: session.login,
-      "profile.username": reportData.profile.username,
-    });
-
-    if (existing) {
+    if (!login) {
       return NextResponse.json(
-        { success: false, error: "Report already exists for this user." },
-        { status: 409 }
+        { success: false, error: "Missing report username" },
+        { status: 400 }
       );
     }
 
-    const now = new Date().toISOString();
-
-    await reportsCollection.insertOne({
-      login: session.login,
+    const result = await insertReport({
+      user: session.id,
+      login,
       profile: reportData.profile,
       statistics: reportData.statistics,
       score: reportData.score,
@@ -78,8 +67,15 @@ export async function POST(request) {
       aiAvailable: reportData.aiAvailable,
       insights: reportData.insights,
       repositories: reportData.repositories,
-      generatedAt: now,
+      generatedAt: new Date().toISOString(),
     });
+
+    if (!result.ok) {
+      return NextResponse.json(
+        { success: false, error: "Report already exists for this user." },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

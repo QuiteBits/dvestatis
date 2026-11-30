@@ -1,19 +1,20 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
-import { getReportsCollection } from "@/lib/mongodb";
+import { deleteReport } from "@/lib/repository";
 
 export async function DELETE(request) {
   try {
     const session = await getSession();
 
-    if (!session?.login) {
+    if (!session?.id) {
       return NextResponse.json(
         { success: false, error: "Unauthenticated" },
         { status: 401 }
       );
     }
 
-    const { id } = await request.json();
+    const body = await request.json().catch(() => ({}));
+    const id = body.id;
 
     if (!id) {
       return NextResponse.json(
@@ -22,13 +23,9 @@ export async function DELETE(request) {
       );
     }
 
-    const reportsCollection = await getReportsCollection();
-    const result = await reportsCollection.deleteOne({
-      login: session.login,
-      _id: id,
-    });
+    const removed = await deleteReport(session.id, id);
 
-    if (result.deletedCount === 0) {
+    if (!removed) {
       return NextResponse.json(
         { success: false, error: "Report not found or access denied" },
         { status: 404 }

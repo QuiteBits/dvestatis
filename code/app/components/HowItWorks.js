@@ -4,86 +4,54 @@ const steps = [
   {
     number: "01",
     icon: GithubIcon,
-    title: "Connect your GitHub account",
-    description: "Secure and easy authentication.",
+    title: "Enter a profile",
+    description:
+      "Paste any public GitHub username. No account or connection is needed to generate a report.",
   },
   {
     number: "02",
     icon: BarChartIcon,
-    title: "Analyze your profile",
-    description: "Let us crunch the numbers.",
+    title: "We analyze the evidence",
+    description:
+      "Six categories are scored from repositories, READMEs, languages, activity, community, and profile details.",
   },
   {
     number: "03",
     icon: FileIcon,
-    title: "Explore your statistics",
-    description: "Gain valuable insights.",
+    title: "Read the report",
+    description:
+      "Get a weighted score, category reasoning, and practical next steps grounded in observable data.",
   },
 ];
 
-function StepArrow() {
-  return (
-    <div className="hidden items-start pt-3.5 lg:flex" aria-hidden="true">
-      <svg
-        width="30"
-        height="16"
-        viewBox="0 0 30 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-subtle"
-      >
-        <path d="M1 8h26" />
-        <path d="m23 3 5 5-5 5" />
-      </svg>
-    </div>
-  );
-}
-
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="relative py-12 lg:pb-6 lg:pt-8">
-      <div className="mx-auto max-w-[1440px] px-6 lg:px-14">
-        <p className="text-center text-[10px] font-bold uppercase tracking-[0.28em] text-primary">
-          How it works
+    <section id="how-it-works" className="ds-section border-t border-border">
+      <div className="ds-container">
+        <p className="ds-eyebrow">How it works</p>
+        <h2 className="mt-3 text-3xl sm:text-4xl">A transparent process.</h2>
+        <p className="mt-3 max-w-2xl text-lg text-muted">
+          From username to report in three steps, with the scoring logic explained
+          alongside the result.
         </p>
 
-        <div className="mx-auto mt-8 grid max-w-[1120px] gap-8 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:gap-6">
-          {steps.map((step, index) => {
-            const StepIcon = step.icon;
-            const delayClass = index === 0 ? "opacity-100" : index <= 1 ? "opacity-80" : "opacity-50";
-            const transformClass = index === 0 ? "translate-y-0" : index <= 1 ? "translate-y-[-4px]" : "translate-y-[-8px]";
-            return (
-              <div
-                key={step.number}
-                className={`relative flex items-start gap-3.5 transition-opacity duration-500 ${delayClass}` }
-              >
-                <div className="flex items-start gap-3">
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.02] text-foreground"
-                  >
-                    <StepIcon size={19} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="text-[10px] font-bold tracking-wide text-primary">
-                        {step.number}
-                      </span>
-                      <h3 className="text-[13px] font-semibold leading-snug text-foreground">
-                        {step.title}
-                      </h3>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-muted">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-                {index < steps.length - 1 && <StepArrow />}
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {steps.map((step) => (
+            <article key={step.number} className="ds-panel p-5 sm:p-6">
+              <div className="flex items-center justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface-raised text-primary">
+                  <step.icon size={19} />
+                </span>
+                <span className="font-display text-2xl font-semibold text-border-strong">
+                  {step.number}
+                </span>
               </div>
-            );
-          })}
+              <h3 className="mt-5 text-lg">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                {step.description}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>

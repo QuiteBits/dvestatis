@@ -1,46 +1,57 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { ChevronDown } from "./icons";
 
-export default function Faq({ accordion }) {
-  const [openedIndex, setOpenedIndex] = useState(null);
+export default function Faq({ items = [] }) {
+  const [openIndex, setOpenIndex] = useState(0);
+
+  if (items.length === 0) return null;
 
   return (
-    <section className="mt-12">
-      <h2 className="text-2xl font-bold tracking-[-0.01em] text-foreground mb-6">
-        FAQ
-      </h2>
-      <div className="space-y-3">
-        {accordion.map((item, index) => (
-          <div key={index} className="rounded-xl border border-white/[0.08] bg-white/[0.015] p-4">
-            <button
-              aria-controls={`faq-answer-${index}`}
-              aria-expanded={openedIndex === index}
-              className="w-full flex items-center justify-between text-left text-[12px] font-medium text-primary transition-colors hover:text-foreground"
-              onClick={() => setOpenedIndex(openedIndex === index ? null : index)}
-            >
-              {item.question}
-              <svg
-                width={16}
-                height={16}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </button>
-            <div
-              id={`faq-answer-${index}`}
-              className={`mt-3 text-[11px] leading-relaxed text-muted ${openedIndex === index ? "block" : "hidden"}` }
-            >
-              {item.answer}
-            </div>
+    <section id="faq" className="ds-section border-t border-border">
+      <div className="ds-container">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="ds-eyebrow">FAQ</p>
+            <h2 className="mt-3 text-3xl sm:text-4xl">Common questions.</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted">
+              What the score means, where the data comes from, and how to use the
+              report responsibly.
+            </p>
           </div>
-        ))}
+
+          <div className="space-y-2.5">
+            {items.map((item, index) => {
+              const isOpen = openIndex === index;
+
+              return (
+                <div key={item.question} className="ds-panel overflow-hidden">
+                  <button
+                    type="button"
+                    aria-controls={`faq-answer-${index}`}
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+                  >
+                    {item.question}
+                    <ChevronDown
+                      size={16}
+                      className={`shrink-0 text-faint transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  <div
+                    id={`faq-answer-${index}`}
+                    hidden={!isOpen}
+                    className="border-t border-border px-4 py-3.5 text-sm leading-relaxed text-muted"
+                  >
+                    {item.answer}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

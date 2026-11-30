@@ -360,6 +360,14 @@ export function XIcon({ size = 16, className = "", ...props }) {
   );
 }
 
+export function BookmarkIcon({ size = 14, className = "", ...props }) {
+  return (
+    <Icon size={size} className={className} {...props}>
+      <path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4-7 4v-16a1 1 0 0 1 1-1Z" />
+    </Icon>
+  );
+}
+
 export function QuoteIcon({ size = 20, className = "", ...props }) {
   return (
     <svg

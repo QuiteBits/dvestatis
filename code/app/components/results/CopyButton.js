@@ -17,9 +17,7 @@ export default function CopyButton({ className = "", label = "Copy link" }) {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
-
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
       timeoutRef.current = setTimeout(() => setCopied(false), 2200);
     } catch {
       setCopied(false);
@@ -30,10 +28,10 @@ export default function CopyButton({ className = "", label = "Copy link" }) {
     <button
       type="button"
       onClick={copyLink}
-      className={`inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-[12px] font-semibold text-muted transition-colors hover:border-white/25 hover:text-foreground ${className}`}
+      className={`ds-btn ds-btn-secondary ${className}`}
     >
       {copied ? (
-        <CheckIcon size={14} className="text-primary" />
+        <CheckIcon size={14} className="text-success" />
       ) : (
         <ShareIcon size={14} />
       )}

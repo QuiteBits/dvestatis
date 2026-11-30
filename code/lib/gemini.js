@@ -10,7 +10,7 @@ const CATEGORIES = [
 
 const API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const REQUEST_TIMEOUT_MS = 30000;
-const MAX_ATTEMPTS = 2;
+const MAX_ATTEMPTS = 5;
 
 const sleep = (ms) =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -138,9 +138,9 @@ All feedback arrays must contain strings.
         content: JSON.stringify(analysis),
       },
     ],
-temperature: 0.2,
-max_tokens: 3000,
-stream: false,
+    temperature: 0.2,
+    max_tokens: 4000,
+    stream: false,
   };
 
   const payloadSize = Buffer.byteLength(JSON.stringify(payload));
@@ -148,11 +148,11 @@ stream: false,
   console.log("[DEVSTATIS] AI payload size:", payloadSize, "bytes");
   console.log("[DEVSTATIS] Selected model:", model);
 
-  let response;
   let lastError;
 
-  // Retry only transient connection failures.
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    let response;
+
     try {
       console.log(
         `[DEVSTATIS] OpenRouter request attempt ${attempt}/${MAX_ATTEMPTS}`
@@ -163,14 +163,13 @@ stream: false,
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer": "http://localhost:3000",
+          "HTTP-Referer":
+            process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
           "X-OpenRouter-Title": "DEVSTATIS",
         },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
-
-      break;
     } catch (error) {
       lastError = error;
 
@@ -189,34 +188,64 @@ stream: false,
       }
 
       await sleep(1000);
+      continue;
+    }
+
+    try {
+      return await parseInsightsResponse(response, model);
+    } catch (error) {
+      lastError = error;
+
+      console.warn(
+        `[DEVSTATIS] AI response attempt ${attempt}/${MAX_ATTEMPTS} unusable:`,
+        error.message
+      );
+
+      if (
+        response.status >= 400 &&
+        response.status < 500 &&
+        response.status !== 429
+      ) {
+        throw error;
+      }
+
+      if (attempt === MAX_ATTEMPTS) {
+        throw error;
+      }
+
+      await sleep(1000);
     }
   }
 
-let result;
-let rawResponse = "";
-
-try {
-  rawResponse = await response.text();
-
-  console.log("[DEVSTATIS] Response status:", response.status);
-  console.log(
-    "[DEVSTATIS] Response content type:",
-    response.headers.get("content-type")
-  );
-  console.log(
-    "[DEVSTATIS] Raw response length:",
-    rawResponse.length
-  );
-
-  result = JSON.parse(rawResponse);
-} catch (error) {
-  console.error("[DEVSTATIS] Raw response preview:");
-  console.error(rawResponse.slice(0, 1000));
-
-  throw new Error(
-    `OpenRouter returned invalid JSON. HTTP ${response.status}. Check terminal logs.`
-  );
+  throw lastError;
 }
+
+async function parseInsightsResponse(response, requestedModel) {
+  let result;
+  let rawResponse = "";
+
+  try {
+    rawResponse = await response.text();
+
+    console.log("[DEVSTATIS] Response status:", response.status);
+    console.log(
+      "[DEVSTATIS] Response content type:",
+      response.headers.get("content-type")
+    );
+    console.log(
+      "[DEVSTATIS] Raw response length:",
+      rawResponse.length
+    );
+
+    result = JSON.parse(rawResponse);
+  } catch (error) {
+    console.error("[DEVSTATIS] Raw response preview:");
+    console.error(JSON.stringify(rawResponse.slice(0, 1000)));
+
+    throw new Error(
+      `OpenRouter returned invalid JSON. HTTP ${response.status}. Check terminal logs.`
+    );
+  }
 
   if (!response.ok) {
     const errorMessage =
@@ -244,7 +273,7 @@ try {
   if (typeof content !== "string" || !content.trim()) {
     const finishReason = choice?.finish_reason || "unknown";
     const provider = result.provider || "unknown";
-    const returnedModel = result.model || model;
+    const returnedModel = result.model || requestedModel;
     const messageFields = message
       ? Object.keys(message).join(", ")
       : "no message returned";
@@ -291,7 +320,7 @@ try {
 
   console.log("[DEVSTATIS] AI evaluation completed successfully.");
   console.log("[DEVSTATIS] Provider:", result.provider || "unknown");
-  console.log("[DEVSTATIS] Model:", result.model || model);
+  console.log("[DEVSTATIS] Model:", result.model || requestedModel);
 
   return insights;
 }

@@ -7,11 +7,7 @@ export default async function ResultsLayout({ children }) {
   return (
     <>
       <Navbar user={user} />
-      <main className="relative overflow-hidden pb-16 pt-28 sm:pt-32">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-primary/25 to-transparent"
-        />
+      <main id="main" className="pb-24 pt-28 sm:pt-32">
         {children}
       </main>
     </>

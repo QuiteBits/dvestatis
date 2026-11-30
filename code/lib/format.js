@@ -127,5 +127,5 @@ export const LANGUAGE_COLORS = {
 };
 
 export function languageColor(name) {
-  return LANGUAGE_COLORS[name] || "#b4f43e";
+  return LANGUAGE_COLORS[name] || "#8b5cf6";
 }

@@ -6,44 +6,37 @@ export default function CategoryGrid({ data }) {
   const categoryInsights = data?.insights?.categoryInsights || {};
 
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-card/50 p-6 sm:p-8">
+    <section className="ds-panel p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-[-0.01em] text-foreground">
-            Category breakdown
-          </h2>
-          <p className="mt-1 text-[12px] text-muted">
+          <h2 className="text-xl">Category breakdown</h2>
+          <p className="mt-1 text-sm text-muted">
             Each category blends objective signals with the AI review.
           </p>
         </div>
-        <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] font-medium text-subtle">
-          6 weighted categories
-        </span>
+        <span className="ds-chip">6 weighted categories</span>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {CATEGORIES.map((category) => {
-          const item = breakdown[category.key];
+          const item = breakdown[category.key] || {};
           const insight = categoryInsights[category.key];
-          const score = item?.score;
+          const score = item.score;
           const tone = scoreTone(score);
           const CategoryIcon = category.icon;
 
           return (
-            <article
-              key={category.key}
-              className="rounded-xl border border-white/[0.07] bg-white/[0.015] p-4 transition-colors hover:border-white/[0.12]"
-            >
+            <article key={category.key} className="ds-inset p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-muted">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-surface-raised text-muted">
                     <CategoryIcon size={15} />
                   </span>
-                  <p className="truncate text-[12.5px] font-semibold text-foreground">
+                  <p className="truncate text-sm font-medium text-foreground">
                     {category.label}
                   </p>
                 </div>
-                <span className={`text-lg font-bold leading-none ${tone.text}`}>
+                <span className={`font-display text-xl font-semibold leading-none ${tone.text}`}>
                   {Number.isFinite(score) ? Math.round(score) : "—"}
                 </span>
               </div>
@@ -53,21 +46,19 @@ export default function CategoryGrid({ data }) {
                   className={`h-full rounded-full transition-[width] duration-700 ${tone.bar}`}
                   style={{
                     width: `${
-                      Number.isFinite(score)
-                        ? Math.max(0, Math.min(100, score))
-                        : 0
+                      Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : 0
                     }%`,
                   }}
                 />
               </div>
 
-              <div className="mt-2 flex items-center gap-3 text-[9px] uppercase tracking-[0.12em] text-subtle">
-                <span>Objective {item?.objectiveScore ?? "—"}</span>
-                <span>AI {item?.aiScore ?? "—"}</span>
-                <span className="ml-auto">Weight {item?.weight ?? "—"}%</span>
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-faint">
+                <span>Objective {item.objectiveScore ?? "—"}</span>
+                <span>AI {item.aiScore ?? "—"}</span>
+                <span className="ml-auto">Weight {item.weight ?? "—"}%</span>
               </div>
 
-              <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
+              <p className="mt-3 text-sm leading-relaxed text-muted">
                 {insight?.reasoning || category.description}
               </p>
             </article>

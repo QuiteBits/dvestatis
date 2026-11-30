@@ -11,20 +11,18 @@ export default function LanguageCard({ languages = [] }) {
   const other = Math.max(0, 100 - visibleTotal);
 
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-card/50 p-5">
+    <section className="ds-panel p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+        <h2 className="flex items-center gap-2 text-base font-medium">
           <PieIcon size={15} className="text-primary" />
           Language mix
         </h2>
-        <span className="text-[10px] text-subtle">
-          {languages.length} detected
-        </span>
+        <span className="text-xs text-faint">{languages.length} detected</span>
       </div>
 
       {visible.length > 0 ? (
         <>
-          <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-white/[0.05]">
+          <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-white/[0.05]">
             {visible.map((language) => (
               <span
                 key={language.name}
@@ -41,13 +39,11 @@ export default function LanguageCard({ languages = [] }) {
           <ul className="mt-4 space-y-2.5">
             {top.map((language) => (
               <li key={language.name}>
-                <div className="flex items-center justify-between gap-3 text-[11px]">
+                <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="flex min-w-0 items-center gap-2 text-muted">
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: languageColor(language.name),
-                      }}
+                      style={{ backgroundColor: languageColor(language.name) }}
                     />
                     <span className="truncate">{language.name}</span>
                   </span>
@@ -69,17 +65,17 @@ export default function LanguageCard({ languages = [] }) {
           </ul>
 
           {other > 0.5 && (
-            <p className="mt-3 text-[10px] text-subtle">
+            <p className="mt-3 text-xs text-faint">
               +{other.toFixed(1)}% across other languages
             </p>
           )}
 
-          <p className="mt-4 border-t border-white/[0.06] pt-3 text-[10px] leading-relaxed text-subtle">
+          <p className="mt-4 border-t border-border pt-3 text-sm leading-relaxed text-faint">
             Calculated from language bytes in original repositories.
           </p>
         </>
       ) : (
-        <p className="mt-4 text-[11.5px] leading-relaxed text-muted">
+        <p className="mt-4 text-sm leading-relaxed text-muted">
           No original repository language data was available.
         </p>
       )}

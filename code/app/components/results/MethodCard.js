@@ -6,49 +6,39 @@ export default function MethodCard({ scoringMethod, coverage }) {
   const covered = Number.isFinite(coverage) ? Math.round(coverage) : 0;
 
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-card/50 p-5">
-      <h2 className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+    <section className="ds-panel p-5">
+      <h2 className="flex items-center gap-2 text-base font-medium">
         <ShieldIcon size={15} className="text-primary" />
         Scoring method
       </h2>
 
       <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-white/[0.06]">
-        <span
-          className="h-full bg-primary"
-          style={{ width: `${objective}%` }}
-        />
-        <span
-          className="h-full bg-white/25"
-          style={{ width: `${ai}%` }}
-        />
+        <span className="h-full bg-primary" style={{ width: `${objective}%` }} />
+        <span className="h-full bg-electric" style={{ width: `${ai}%` }} />
       </div>
-      <div className="mt-2 flex items-center justify-between text-[9.5px] uppercase tracking-[0.1em] text-subtle">
+      <div className="mt-2 flex items-center justify-between text-xs text-faint">
         <span className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           Objective {objective}%
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+          <span className="h-1.5 w-1.5 rounded-full bg-electric" />
           AI review {ai}%
         </span>
       </div>
 
-      <p className="mt-3.5 text-[11px] leading-relaxed text-muted">
+      <p className="mt-4 text-sm leading-relaxed text-muted">
         Objective signals cover repository metadata, README structure, language
         distribution, commit activity, and profile completeness. The AI review
         evaluates the same evidence qualitatively.
       </p>
 
-      <div className="mt-3.5 flex items-center justify-between rounded-lg border border-white/[0.06] bg-black/20 px-3 py-2">
-        <span className="text-[9.5px] uppercase tracking-[0.12em] text-subtle">
-          Weight covered
-        </span>
-        <span className="text-[12px] font-semibold text-foreground">
-          {covered}%
-        </span>
+      <div className="mt-4 flex items-center justify-between rounded-md border border-border bg-surface-raised px-3 py-2">
+        <span className="ds-label">Weight covered</span>
+        <span className="text-sm font-semibold text-foreground">{covered}%</span>
       </div>
 
-      <p className="mt-3 text-[10px] leading-relaxed text-subtle">
+      <p className="mt-3 text-sm leading-relaxed text-faint">
         This is an evidence-based estimate, not an official certification or a
         complete measure of engineering ability.
       </p>

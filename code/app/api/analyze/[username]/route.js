@@ -1,7 +1,7 @@
 import { analyzeGitHubProfile } from "@/lib/analyze";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
-import { saveReportToDatabase } from "@/lib/mongodb";
+import { insertReport } from "@/lib/repository";
 
 export const maxDuration = 120;
 
@@ -39,21 +39,31 @@ export async function POST(request, { params }) {
     const { username } = await params;
     const session = await getSession();
 
-    if (!session?.login) {
-      return NextResponse.json(
-        { success: false, error: "Unauthenticated" },
-        { status: 401 }
-      );
-    }
-
     const data = await analyzeGitHubProfile(username);
 
-    // Save report to database
-    await saveReportToDatabase({
-      login: session.login,
-      data,
-      username,
-    });
+    if (session?.id) {
+      const result = await insertReport({
+        user: session.id,
+        login: username,
+        profile: data.profile,
+        statistics: data.statistics,
+        score: data.score,
+        breakdown: data.breakdown,
+        scoringMethod: data.scoringMethod,
+        coverage: data.coverage,
+        aiAvailable: data.aiAvailable,
+        insights: data.insights,
+        repositories: data.repositories,
+        generatedAt: new Date().toISOString(),
+      });
+
+      if (!result.ok) {
+        return NextResponse.json(
+          { success: false, error: "Report already exists for this user." },
+          { status: 409 }
+        );
+      }
+    }
 
     return NextResponse.json({
       success: true,

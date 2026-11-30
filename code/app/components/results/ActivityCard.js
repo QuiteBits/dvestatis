@@ -6,25 +6,20 @@ export default function ActivityCard({ activity }) {
   const score = data.score;
   const tone = scoreTone(score);
   const commits = [...(data.latestCommits || [])].sort(
-    (a, b) =>
-      Date.parse(b.latestCommitDate) - Date.parse(a.latestCommitDate)
+    (a, b) => Date.parse(b.latestCommitDate) - Date.parse(a.latestCommitDate)
   );
 
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-card/50 p-5">
+    <section className="ds-panel p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+          <h2 className="flex items-center gap-2 text-base font-medium">
             <BoltIcon size={15} className="text-primary" />
             Recent activity
           </h2>
-          <p className="mt-1 text-[10.5px] text-subtle">
-            Sampled from original repositories
-          </p>
+          <p className="mt-1 text-sm text-faint">Sampled from original repositories</p>
         </div>
-        <span
-          className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${tone.badge}`}
-        >
+        <span className={`rounded-md border px-2 py-1 text-sm font-semibold ${tone.badge}`}>
           {Number.isFinite(score) ? Math.round(score) : "—"}
         </span>
       </div>
@@ -37,16 +32,9 @@ export default function ActivityCard({ activity }) {
               ["≤ 1 year", `${data.activeWithin365Days}/${data.sampledRepositories}`],
               ["Coverage", `${data.coverage ?? 0}%`],
             ].map(([label, value]) => (
-              <div
-                key={label}
-                className="rounded-lg border border-white/[0.06] bg-black/20 px-2.5 py-2"
-              >
-                <p className="text-[8.5px] uppercase tracking-[0.12em] text-subtle">
-                  {label}
-                </p>
-                <p className="mt-1 text-[12px] font-semibold text-foreground">
-                  {value}
-                </p>
+              <div key={label} className="ds-inset px-2.5 py-2">
+                <p className="ds-label">{label}</p>
+                <p className="mt-1 text-sm font-semibold text-foreground">{value}</p>
               </div>
             ))}
           </div>
@@ -54,36 +42,30 @@ export default function ActivityCard({ activity }) {
           <ul className="mt-4 space-y-3">
             {commits.slice(0, 4).map((commit) => {
               const repoName = commit.repository?.split("/")[1] || commit.repository;
-
               return (
-                <li
-                  key={commit.repository}
-                  className="border-b border-white/[0.05] pb-3 last:border-0 last:pb-0"
-                >
+                <li key={commit.repository} className="border-b border-border pb-3 last:border-0 last:pb-0">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="truncate text-[11.5px] font-medium text-foreground">
+                    <span className="truncate text-sm font-medium text-foreground">
                       {repoName}
                     </span>
-                    <span className="shrink-0 text-[10px] text-subtle">
+                    <span className="shrink-0 text-xs text-faint">
                       {formatRelative(commit.latestCommitDate)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[10px] text-subtle">
-                    {commit.commitsWithin365Days} sampled commits ·{" "}
-                    {commit.activeMonths} active months
+                  <p className="mt-0.5 text-xs text-faint">
+                    {commit.commitsWithin365Days} sampled commits · {commit.activeMonths} active months
                   </p>
                 </li>
               );
             })}
           </ul>
 
-          <p className="mt-4 border-t border-white/[0.06] pt-3 text-[10px] leading-relaxed text-subtle">
-            Commit samples can be truncated. Activity is not a measure of code
-            quality.
+          <p className="mt-4 border-t border-border pt-3 text-sm leading-relaxed text-faint">
+            Commit samples can be truncated. Activity is not a measure of code quality.
           </p>
         </>
       ) : (
-        <p className="mt-4 text-[11.5px] leading-relaxed text-muted">
+        <p className="mt-4 text-sm leading-relaxed text-muted">
           No recent commit data was found in the sampled repositories.
         </p>
       )}
