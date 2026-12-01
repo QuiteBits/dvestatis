@@ -19,6 +19,7 @@ const links = [
   { name: "Features", href: "/#features" },
   { name: "How it works", href: "/#how-it-works" },
   { name: "Scoring", href: "/#scoring" },
+  { name: "Admin", href: "/web-analytics" },
 ];
 
 function Avatar({ user, size = 28 }) {

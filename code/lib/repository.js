@@ -1,55 +1,73 @@
-import { getCollection } from "@/lib/database";
+import mongoose from "mongoose";
+import connectDB from "@/lib/mongodb";
+import User from "@/models/User";
+import AnalysisReport from "@/models/AnalysisReport";
+
+function withStringId(document) {
+  if (!document) return null;
+  return { ...document, _id: String(document._id) };
+}
 
 export async function findUserByLogin(login) {
-  const users = await getCollection("users");
-  return users.findOne({ login });
+  await connectDB();
+  const user = await User.findOne({ login }).lean();
+  return withStringId(user);
 }
 
 export async function createUser(data) {
-  const users = await getCollection("users");
-  const document = {
-    ...data,
-    createdAt: new Date().toISOString(),
-    lastLogin: new Date().toISOString(),
-  };
-  const result = await users.insertOne(document);
-  return { ...document, _id: result.insertedId };
+  await connectDB();
+
+  const { login, ...rest } = data;
+  const user = await User.findOneAndUpdate(
+    { login },
+    { $set: { ...rest, lastLogin: rest.lastLogin || new Date() } },
+    { upsert: true, new: true, setDefaultsOnInsert: true, lean: true }
+  );
+
+  return withStringId(user);
 }
 
 export async function touchUser(login) {
-  const users = await getCollection("users");
-  await users.updateOne(
-    { login },
-    { $set: { lastLogin: new Date().toISOString() } }
-  );
+  await connectDB();
+  await User.updateOne({ login }, { $set: { lastLogin: new Date() } });
 }
 
 export async function listReports(userId) {
-  const reports = await getCollection("reports");
-  return reports.find({ user: userId }).sort({ generatedAt: -1 }).toArray();
+  await connectDB();
+
+  const reports = await AnalysisReport.find({ user: userId })
+    .sort({ generatedAt: -1 })
+    .lean();
+
+  return reports.map((report) => ({
+    ...report,
+    _id: String(report._id),
+    user: String(report.user),
+  }));
 }
 
 export async function insertReport(data) {
-  const reports = await getCollection("reports");
-  const existing = await reports.findOne({
+  await connectDB();
+
+  const existing = await AnalysisReport.findOne({
     user: data.user,
     login: data.login,
-  });
+  }).lean();
 
   if (existing) return { ok: false, reason: "duplicate" };
 
-  await reports.insertOne({
+  await AnalysisReport.create({
     ...data,
-    generatedAt: data.generatedAt || new Date().toISOString(),
+    generatedAt: data.generatedAt || new Date(),
   });
 
   return { ok: true };
 }
 
 export async function deleteReport(userId, id) {
-  if (!id) return false;
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) return false;
 
-  const reports = await getCollection("reports");
-  const result = await reports.deleteOne({ _id: id, user: userId });
+  await connectDB();
+  const result = await AnalysisReport.deleteOne({ _id: id, user: userId });
   return result.deletedCount > 0;
 }
