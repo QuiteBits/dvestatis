@@ -1,6 +1,7 @@
 import "@fontsource-variable/josefin-sans";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata = {
   title: {
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
         </a>
         {children}
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
